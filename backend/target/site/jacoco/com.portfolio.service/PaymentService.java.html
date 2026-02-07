@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.service</a> &gt; <span class="el_source">PaymentService.java</span></div><h1>PaymentService.java</h1><pre class="source lang-java linenums">package com.portfolio.service;
+
+import com.portfolio.model.Payment;
+import com.portfolio.model.User;
+import com.portfolio.repository.PaymentRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class PaymentService {
+    private final PaymentRepository paymentRepository;
+
+<span class="nc" id="L14">    public PaymentService(PaymentRepository paymentRepository) {</span>
+<span class="nc" id="L15">        this.paymentRepository = paymentRepository;</span>
+<span class="nc" id="L16">    }</span>
+
+    public List&lt;Payment&gt; getAllPayments() {
+<span class="nc" id="L19">        return paymentRepository.findAll();</span>
+    }
+
+    public List&lt;Payment&gt; getPaymentsForUser(User user) {
+<span class="nc" id="L23">        return paymentRepository.findAllByUser(user);</span>
+    }
+
+    public Payment createPayment(Payment payment) {
+<span class="nc" id="L27">        return paymentRepository.save(payment);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

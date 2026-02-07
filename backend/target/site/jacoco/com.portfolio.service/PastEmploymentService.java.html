@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PastEmploymentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.service</a> &gt; <span class="el_source">PastEmploymentService.java</span></div><h1>PastEmploymentService.java</h1><pre class="source lang-java linenums">package com.portfolio.service;
+
+import com.portfolio.model.PastEmployment;
+import com.portfolio.repository.PastEmploymentRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+<span class="nc" id="L11">public class PastEmploymentService {</span>
+
+    @Autowired
+    private PastEmploymentRepository employmentRepository;
+
+    public List&lt;PastEmployment&gt; getAllEmployment() {
+<span class="nc" id="L17">        return employmentRepository.findAll();</span>
+    }
+
+    public PastEmployment getEmploymentById(Long id) {
+<span class="nc" id="L21">        return employmentRepository.findById(id)</span>
+<span class="nc" id="L22">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employment not found with id: &quot; + id));</span>
+    }
+
+    public List&lt;PastEmployment&gt; getCurrentEmployment() {
+<span class="nc" id="L26">        return employmentRepository.findByIsCurrentTrue();</span>
+    }
+
+    public PastEmployment createEmployment(PastEmployment employment) {
+<span class="nc" id="L30">        return employmentRepository.save(employment);</span>
+    }
+
+    public PastEmployment updateEmployment(Long id, PastEmployment employmentDetails) {
+<span class="nc" id="L34">        PastEmployment employment = getEmploymentById(id);</span>
+<span class="nc" id="L35">        employment.setCompanyName(employmentDetails.getCompanyName());</span>
+<span class="nc" id="L36">        employment.setJobRole(employmentDetails.getJobRole());</span>
+<span class="nc" id="L37">        employment.setStartDate(employmentDetails.getStartDate());</span>
+<span class="nc" id="L38">        employment.setEndDate(employmentDetails.getEndDate());</span>
+<span class="nc" id="L39">        employment.setIsCurrent(employmentDetails.getIsCurrent());</span>
+<span class="nc" id="L40">        employment.setDescription(employmentDetails.getDescription());</span>
+<span class="nc" id="L41">        employment.setResponsibilities(employmentDetails.getResponsibilities());</span>
+<span class="nc" id="L42">        return employmentRepository.save(employment);</span>
+    }
+
+    public void deleteEmployment(Long id) {
+<span class="nc" id="L46">        PastEmployment employment = getEmploymentById(id);</span>
+<span class="nc" id="L47">        employmentRepository.delete(employment);</span>
+<span class="nc" id="L48">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

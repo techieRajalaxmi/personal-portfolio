@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.config</a> &gt; <span class="el_source">DataInitializer.java</span></div><h1>DataInitializer.java</h1><pre class="source lang-java linenums">package com.portfolio.config;
+
+import com.portfolio.model.*;
+import com.portfolio.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+
+@Component
+<span class="nc" id="L16">public class DataInitializer implements CommandLineRunner {</span>
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RoleRepository roleRepository;
+
+    @Autowired
+    private PermissionRepository permissionRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private SkillRepository skillRepository;
+
+    @Autowired
+    private ClientRepository clientRepository;
+
+    @Autowired
+    private ProjectRepository projectRepository;
+
+    @Autowired
+    private PastEmploymentRepository employmentRepository;
+
+    @Autowired
+    private CertificationRepository certificationRepository;
+
+    @Override
+    public void run(String... args) throws Exception {
+        // Create roles
+<span class="nc" id="L48">        Role adminRole = createRoleIfNotExists(&quot;ROLE_ADMIN&quot;, &quot;Administrator role&quot;);</span>
+<span class="nc" id="L49">        Role userRole = createRoleIfNotExists(&quot;ROLE_USER&quot;, &quot;User role&quot;);</span>
+
+        // Create permissions and map to roles
+<span class="nc" id="L52">        createPermissionsAndAssign(adminRole, userRole);</span>
+
+        // Create admin user
+<span class="nc" id="L55">        createAdminUserIfNotExists(adminRole);</span>
+
+        // Create portfolio owner profile
+<span class="nc" id="L58">        createPortfolioOwnerIfNotExists();</span>
+
+        // Initialize sample data
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (skillRepository.count() == 0) {</span>
+<span class="nc" id="L62">            initializeSkills();</span>
+<span class="nc" id="L63">            initializeClients();</span>
+<span class="nc" id="L64">            initializeProjects();</span>
+<span class="nc" id="L65">            initializeEmployment();</span>
+<span class="nc" id="L66">            initializeCertifications();</span>
+<span class="nc" id="L67">            System.out.println(&quot;✅ Sample data initialized successfully!&quot;);</span>
+        }
+<span class="nc" id="L69">    }</span>
+
+    private Role createRoleIfNotExists(String roleName, String description) {
+<span class="nc" id="L72">        return roleRepository.findByRoleName(roleName).orElseGet(() -&gt; {</span>
+<span class="nc" id="L73">            Role role = new Role();</span>
+<span class="nc" id="L74">            role.setRoleName(roleName);</span>
+<span class="nc" id="L75">            role.setDescription(description);</span>
+<span class="nc" id="L76">            return roleRepository.save(role);</span>
+        });
+    }
+
+    private void createPermissionsAndAssign(Role adminRole, Role userRole) {
+<span class="nc" id="L81">        Permission manageProjects = createPermissionIfNotExists(&quot;MANAGE_PROJECTS&quot;, &quot;Create/update/delete projects&quot;);</span>
+<span class="nc" id="L82">        Permission manageClients = createPermissionIfNotExists(&quot;MANAGE_CLIENTS&quot;, &quot;Create/update/delete clients&quot;);</span>
+<span class="nc" id="L83">        Permission manageSkills = createPermissionIfNotExists(&quot;MANAGE_SKILLS&quot;, &quot;Create/update/delete skills&quot;);</span>
+<span class="nc" id="L84">        Permission manageEmployment = createPermissionIfNotExists(&quot;MANAGE_EMPLOYMENT&quot;, &quot;Create/update/delete employment history&quot;);</span>
+<span class="nc" id="L85">        Permission viewAnalytics = createPermissionIfNotExists(&quot;VIEW_ANALYTICS&quot;, &quot;View analytics dashboard&quot;);</span>
+<span class="nc" id="L86">        Permission manageUsers = createPermissionIfNotExists(&quot;MANAGE_USERS&quot;, &quot;Manage user access&quot;);</span>
+
+<span class="nc" id="L88">        adminRole.getPermissions().addAll(List.of(</span>
+<span class="nc" id="L89">            manageProjects, manageClients, manageSkills, manageEmployment, viewAnalytics, manageUsers</span>
+        ));
+<span class="nc" id="L91">        userRole.getPermissions().add(viewAnalytics);</span>
+
+<span class="nc" id="L93">        roleRepository.save(adminRole);</span>
+<span class="nc" id="L94">        roleRepository.save(userRole);</span>
+<span class="nc" id="L95">    }</span>
+
+    private Permission createPermissionIfNotExists(String name, String description) {
+<span class="nc" id="L98">        return permissionRepository.findByPermissionName(name).orElseGet(() -&gt; {</span>
+<span class="nc" id="L99">            Permission permission = new Permission();</span>
+<span class="nc" id="L100">            permission.setPermissionName(name);</span>
+<span class="nc" id="L101">            permission.setDescription(description);</span>
+<span class="nc" id="L102">            return permissionRepository.save(permission);</span>
+        });
+    }
+
+    private void createAdminUserIfNotExists(Role adminRole) {
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (userRepository.findByEmail(&quot;admin@portfolio.com&quot;).isEmpty()) {</span>
+<span class="nc" id="L108">            User admin = new User();</span>
+<span class="nc" id="L109">            admin.setUsername(&quot;admin&quot;);</span>
+<span class="nc" id="L110">            admin.setEmail(&quot;admin@portfolio.com&quot;);</span>
+<span class="nc" id="L111">            admin.setPasswordHash(passwordEncoder.encode(&quot;admin123&quot;));</span>
+<span class="nc" id="L112">            admin.setFullName(&quot;Admin User&quot;);</span>
+<span class="nc" id="L113">            admin.setRoles(Set.of(adminRole));</span>
+<span class="nc" id="L114">            userRepository.save(admin);</span>
+<span class="nc" id="L115">            System.out.println(&quot;✅ Admin user created: admin@portfolio.com / admin123&quot;);</span>
+        }
+<span class="nc" id="L117">    }</span>
+
+    private void createPortfolioOwnerIfNotExists() {
+<span class="nc bnc" id="L120" title="All 2 branches missed.">        if (userRepository.findByEmail(&quot;john.anderson@portfolio.com&quot;).isEmpty()) {</span>
+<span class="nc" id="L121">            User owner = new User();</span>
+<span class="nc" id="L122">            owner.setUsername(&quot;johndev&quot;);</span>
+<span class="nc" id="L123">            owner.setEmail(&quot;john.anderson@portfolio.com&quot;);</span>
+<span class="nc" id="L124">            owner.setPasswordHash(passwordEncoder.encode(&quot;portfolio123&quot;));</span>
+<span class="nc" id="L125">            owner.setFullName(&quot;John Anderson&quot;);</span>
+<span class="nc" id="L126">            owner.setBio(&quot;Full-Stack Developer specializing in enterprise applications and modern web technologies. Passionate about creating scalable, maintainable solutions.&quot;);</span>
+<span class="nc" id="L127">            owner.setProfileImageUrl(&quot;https://api.dicebear.com/7.x/avataaars/svg?seed=John&quot;);</span>
+<span class="nc" id="L128">            owner.setContactNumber(&quot;+1 (555) 123-4567&quot;);</span>
+<span class="nc" id="L129">            owner.setLocation(&quot;San Francisco, CA&quot;);</span>
+<span class="nc" id="L130">            owner.setAge(28);</span>
+<span class="nc" id="L131">            owner.setResumeUrl(&quot;/resume.pdf&quot;);</span>
+            
+<span class="nc" id="L133">            Role userRole = roleRepository.findByRoleName(&quot;ROLE_USER&quot;).orElseThrow();</span>
+<span class="nc" id="L134">            owner.setRoles(Set.of(userRole));</span>
+<span class="nc" id="L135">            userRepository.save(owner);</span>
+<span class="nc" id="L136">            System.out.println(&quot;✅ Portfolio owner created: john.anderson@portfolio.com&quot;);</span>
+        }
+<span class="nc" id="L138">    }</span>
+
+    private void initializeSkills() {
+<span class="nc" id="L141">        List&lt;Skill&gt; skills = Arrays.asList(</span>
+<span class="nc" id="L142">            createSkill(&quot;Java&quot;, &quot;Backend&quot;, 95, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg&quot;),</span>
+<span class="nc" id="L143">            createSkill(&quot;Spring Boot&quot;, &quot;Backend&quot;, 92, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg&quot;),</span>
+<span class="nc" id="L144">            createSkill(&quot;React&quot;, &quot;Frontend&quot;, 90, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg&quot;),</span>
+<span class="nc" id="L145">            createSkill(&quot;Angular&quot;, &quot;Frontend&quot;, 85, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/angularjs/angularjs-original.svg&quot;),</span>
+<span class="nc" id="L146">            createSkill(&quot;Node.js&quot;, &quot;Backend&quot;, 88, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg&quot;),</span>
+<span class="nc" id="L147">            createSkill(&quot;Python&quot;, &quot;Backend&quot;, 87, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg&quot;),</span>
+<span class="nc" id="L148">            createSkill(&quot;MySQL&quot;, &quot;Database&quot;, 90, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg&quot;),</span>
+<span class="nc" id="L149">            createSkill(&quot;PostgreSQL&quot;, &quot;Database&quot;, 88, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg&quot;),</span>
+<span class="nc" id="L150">            createSkill(&quot;MongoDB&quot;, &quot;Database&quot;, 85, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg&quot;),</span>
+<span class="nc" id="L151">            createSkill(&quot;Docker&quot;, &quot;DevOps&quot;, 86, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg&quot;),</span>
+<span class="nc" id="L152">            createSkill(&quot;Kubernetes&quot;, &quot;DevOps&quot;, 80, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg&quot;),</span>
+<span class="nc" id="L153">            createSkill(&quot;AWS&quot;, &quot;Cloud&quot;, 84, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original.svg&quot;),</span>
+<span class="nc" id="L154">            createSkill(&quot;TypeScript&quot;, &quot;Frontend&quot;, 89, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg&quot;),</span>
+<span class="nc" id="L155">            createSkill(&quot;GraphQL&quot;, &quot;Backend&quot;, 82, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/graphql/graphql-plain.svg&quot;),</span>
+<span class="nc" id="L156">            createSkill(&quot;Redis&quot;, &quot;Database&quot;, 83, &quot;https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg&quot;)</span>
+        );
+<span class="nc" id="L158">        skillRepository.saveAll(skills);</span>
+<span class="nc" id="L159">        System.out.println(&quot;✅ Skills initialized: &quot; + skills.size());</span>
+<span class="nc" id="L160">    }</span>
+
+    private Skill createSkill(String name, String category, int proficiencyLevel, String iconUrl) {
+<span class="nc" id="L163">        Skill skill = new Skill();</span>
+<span class="nc" id="L164">        skill.setName(name);</span>
+<span class="nc" id="L165">        skill.setCategory(category);</span>
+<span class="nc" id="L166">        skill.setProficiencyLevel(proficiencyLevel);</span>
+<span class="nc" id="L167">        skill.setIconUrl(iconUrl);</span>
+<span class="nc" id="L168">        return skill;</span>
+    }
+
+    private void initializeClients() {
+<span class="nc" id="L172">        List&lt;Client&gt; clients = Arrays.asList(</span>
+<span class="nc" id="L173">            createClient(&quot;Google&quot;, &quot;https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png&quot;, </span>
+<span class="nc" id="L174">                &quot;https://www.google.com&quot;, &quot;Technology giant specializing in Internet-related services and products&quot;, &quot;Technology&quot;),</span>
+<span class="nc" id="L175">            createClient(&quot;Amazon&quot;, &quot;https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg&quot;,</span>
+<span class="nc" id="L176">                &quot;https://www.amazon.com&quot;, &quot;E-commerce and cloud computing company&quot;, &quot;E-Commerce&quot;),</span>
+<span class="nc" id="L177">            createClient(&quot;Microsoft&quot;, &quot;https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg&quot;,</span>
+<span class="nc" id="L178">                &quot;https://www.microsoft.com&quot;, &quot;Multinational technology corporation&quot;, &quot;Technology&quot;),</span>
+<span class="nc" id="L179">            createClient(&quot;OpenAI&quot;, &quot;https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg&quot;,</span>
+<span class="nc" id="L180">                &quot;https://www.openai.com&quot;, &quot;AI research and deployment company&quot;, &quot;Artificial Intelligence&quot;)</span>
+        );
+<span class="nc" id="L182">        clientRepository.saveAll(clients);</span>
+<span class="nc" id="L183">        System.out.println(&quot;✅ Clients initialized: &quot; + clients.size());</span>
+<span class="nc" id="L184">    }</span>
+
+    private Client createClient(String name, String logoUrl, String websiteUrl, String description, String industry) {
+<span class="nc" id="L187">        Client client = new Client();</span>
+<span class="nc" id="L188">        client.setName(name);</span>
+<span class="nc" id="L189">        client.setLogoUrl(logoUrl);</span>
+<span class="nc" id="L190">        client.setWebsiteUrl(websiteUrl);</span>
+<span class="nc" id="L191">        client.setDescription(description);</span>
+<span class="nc" id="L192">        client.setIndustry(industry);</span>
+<span class="nc" id="L193">        return client;</span>
+    }
+
+    private void initializeProjects() {
+<span class="nc" id="L197">        Client google = clientRepository.findAll().stream().filter(c -&gt; c.getName().equals(&quot;Google&quot;)).findFirst().orElse(null);</span>
+<span class="nc" id="L198">        Client amazon = clientRepository.findAll().stream().filter(c -&gt; c.getName().equals(&quot;Amazon&quot;)).findFirst().orElse(null);</span>
+<span class="nc" id="L199">        Client microsoft = clientRepository.findAll().stream().filter(c -&gt; c.getName().equals(&quot;Microsoft&quot;)).findFirst().orElse(null);</span>
+<span class="nc" id="L200">        Client openai = clientRepository.findAll().stream().filter(c -&gt; c.getName().equals(&quot;OpenAI&quot;)).findFirst().orElse(null);</span>
+
+<span class="nc" id="L202">        List&lt;Project&gt; projects = Arrays.asList(</span>
+<span class="nc" id="L203">            createProject(&quot;E-Commerce Platform&quot;, &quot;Full-stack e-commerce solution with payment integration, inventory management, and real-time order tracking. Built for scalability and performance.&quot;,</span>
+<span class="nc" id="L204">                &quot;https://images.unsplash.com/photo-1557821552-17105176677c?w=800&amp;q=80&quot;, &quot;https://demo-ecommerce.example.com&quot;, &quot;https://github.com/example/ecommerce&quot;,</span>
+<span class="nc" id="L205">                &quot;Web Application&quot;, Arrays.asList(&quot;React&quot;, &quot;Node.js&quot;, &quot;PostgreSQL&quot;, &quot;Stripe&quot;, &quot;Redis&quot;), google),</span>
+<span class="nc" id="L206">            createProject(&quot;Healthcare Management System&quot;, &quot;Comprehensive patient management system with appointment scheduling, medical records, and telemedicine capabilities.&quot;,</span>
+<span class="nc" id="L207">                &quot;https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&amp;q=80&quot;, &quot;https://demo-healthcare.example.com&quot;, &quot;https://github.com/example/healthcare&quot;,</span>
+<span class="nc" id="L208">                &quot;Enterprise Application&quot;, Arrays.asList(&quot;Angular&quot;, &quot;Spring Boot&quot;, &quot;MySQL&quot;, &quot;WebRTC&quot;, &quot;Docker&quot;), amazon),</span>
+<span class="nc" id="L209">            createProject(&quot;Real-Time Analytics Dashboard&quot;, &quot;High-performance analytics platform processing millions of events per day with real-time visualization and alerts.&quot;,</span>
+<span class="nc" id="L210">                &quot;https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&amp;q=80&quot;, &quot;https://demo-analytics.example.com&quot;, &quot;https://github.com/example/analytics&quot;,</span>
+<span class="nc" id="L211">                &quot;Data Analytics&quot;, Arrays.asList(&quot;React&quot;, &quot;Python&quot;, &quot;Apache Kafka&quot;, &quot;MongoDB&quot;, &quot;D3.js&quot;), microsoft),</span>
+<span class="nc" id="L212">            createProject(&quot;AI Content Generator&quot;, &quot;AI-powered content creation tool using advanced NLP models for generating marketing copy, blog posts, and social media content.&quot;,</span>
+<span class="nc" id="L213">                &quot;https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&amp;q=80&quot;, &quot;https://demo-ai-content.example.com&quot;, &quot;https://github.com/example/ai-content&quot;,</span>
+<span class="nc" id="L214">                &quot;AI/ML Application&quot;, Arrays.asList(&quot;React&quot;, &quot;FastAPI&quot;, &quot;OpenAI API&quot;, &quot;Redis&quot;, &quot;PostgreSQL&quot;), openai),</span>
+<span class="nc" id="L215">            createProject(&quot;Project Management Tool&quot;, &quot;Collaborative project management platform with Kanban boards, Gantt charts, time tracking, and team collaboration features.&quot;,</span>
+<span class="nc" id="L216">                &quot;https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&amp;q=80&quot;, &quot;https://demo-pm.example.com&quot;, &quot;https://github.com/example/pm-tool&quot;,</span>
+<span class="nc" id="L217">                &quot;Productivity Tool&quot;, Arrays.asList(&quot;Vue.js&quot;, &quot;Node.js&quot;, &quot;MongoDB&quot;, &quot;Socket.io&quot;, &quot;AWS&quot;), google),</span>
+<span class="nc" id="L218">            createProject(&quot;Cryptocurrency Trading Bot&quot;, &quot;Automated trading bot with machine learning algorithms for market analysis and trade execution across multiple exchanges.&quot;,</span>
+<span class="nc" id="L219">                &quot;https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=800&amp;q=80&quot;, &quot;https://demo-crypto-bot.example.com&quot;, &quot;https://github.com/example/crypto-bot&quot;,</span>
+<span class="nc" id="L220">                &quot;FinTech&quot;, Arrays.asList(&quot;Python&quot;, &quot;TensorFlow&quot;, &quot;Redis&quot;, &quot;WebSocket&quot;, &quot;Docker&quot;), null)</span>
+        );
+<span class="nc" id="L222">        projectRepository.saveAll(projects);</span>
+<span class="nc" id="L223">        System.out.println(&quot;✅ Projects initialized: &quot; + projects.size());</span>
+<span class="nc" id="L224">    }</span>
+
+    private Project createProject(String title, String description, String thumbnailUrl, String liveDemoUrl, 
+                                  String sourceCodeUrl, String category, List&lt;String&gt; technologies, Client client) {
+<span class="nc" id="L228">        Project project = new Project();</span>
+<span class="nc" id="L229">        project.setTitle(title);</span>
+<span class="nc" id="L230">        project.setDescription(description);</span>
+<span class="nc" id="L231">        project.setThumbnailUrl(thumbnailUrl);</span>
+<span class="nc" id="L232">        project.setLiveDemoUrl(liveDemoUrl);</span>
+<span class="nc" id="L233">        project.setSourceCodeUrl(sourceCodeUrl);</span>
+<span class="nc" id="L234">        project.setCategory(category);</span>
+<span class="nc" id="L235">        project.setTechnologies(technologies);</span>
+<span class="nc" id="L236">        project.setClient(client);</span>
+<span class="nc" id="L237">        return project;</span>
+    }
+
+    private void initializeEmployment() {
+<span class="nc" id="L241">        List&lt;PastEmployment&gt; employments = Arrays.asList(</span>
+<span class="nc" id="L242">            createEmployment(&quot;Tech Innovations Inc.&quot;, &quot;Senior Full-Stack Developer&quot;, LocalDate.of(2022, 6, 1), null, true,</span>
+<span class="nc" id="L243">                &quot;Leading development of enterprise applications using modern tech stack. Architected microservices infrastructure serving 1M+ users.&quot;,</span>
+<span class="nc" id="L244">                Arrays.asList(</span>
+<span class="nc" id="L245">                    &quot;Design and implement scalable microservices architecture&quot;,</span>
+<span class="nc" id="L246">                    &quot;Lead team of 5 developers in agile development cycles&quot;,</span>
+<span class="nc" id="L247">                    &quot;Optimize application performance reducing load time by 60%&quot;,</span>
+<span class="nc" id="L248">                    &quot;Implement CI/CD pipelines using Jenkins and Docker&quot;</span>
+                )),
+<span class="nc" id="L250">            createEmployment(&quot;Digital Solutions Corp&quot;, &quot;Full-Stack Developer&quot;, LocalDate.of(2020, 3, 15), LocalDate.of(2022, 5, 31), false,</span>
+<span class="nc" id="L251">                &quot;Developed and maintained multiple client-facing web applications. Collaborated with cross-functional teams to deliver high-quality solutions.&quot;,</span>
+<span class="nc" id="L252">                Arrays.asList(</span>
+<span class="nc" id="L253">                    &quot;Built responsive web applications using React and Node.js&quot;,</span>
+<span class="nc" id="L254">                    &quot;Integrated third-party APIs and payment gateways&quot;,</span>
+<span class="nc" id="L255">                    &quot;Conducted code reviews and mentored junior developers&quot;,</span>
+<span class="nc" id="L256">                    &quot;Reduced bug reports by 40% through comprehensive testing&quot;</span>
+                )),
+<span class="nc" id="L258">            createEmployment(&quot;StartupHub Labs&quot;, &quot;Junior Software Engineer&quot;, LocalDate.of(2019, 1, 10), LocalDate.of(2020, 3, 10), false,</span>
+<span class="nc" id="L259">                &quot;Started career working on innovative startup projects. Gained expertise in full-stack development and agile methodologies.&quot;,</span>
+<span class="nc" id="L260">                Arrays.asList(</span>
+<span class="nc" id="L261">                    &quot;Developed features for SaaS platform using Vue.js and Python&quot;,</span>
+<span class="nc" id="L262">                    &quot;Collaborated with product team to define requirements&quot;,</span>
+<span class="nc" id="L263">                    &quot;Wrote unit and integration tests achieving 85% coverage&quot;,</span>
+<span class="nc" id="L264">                    &quot;Participated in daily standups and sprint planning&quot;</span>
+                ))
+        );
+<span class="nc" id="L267">        employmentRepository.saveAll(employments);</span>
+<span class="nc" id="L268">        System.out.println(&quot;✅ Employment history initialized: &quot; + employments.size());</span>
+<span class="nc" id="L269">    }</span>
+
+    private PastEmployment createEmployment(String companyName, String jobRole, LocalDate startDate, LocalDate endDate,
+                                           boolean isCurrent, String description, List&lt;String&gt; responsibilities) {
+<span class="nc" id="L273">        PastEmployment employment = new PastEmployment();</span>
+<span class="nc" id="L274">        employment.setCompanyName(companyName);</span>
+<span class="nc" id="L275">        employment.setJobRole(jobRole);</span>
+<span class="nc" id="L276">        employment.setStartDate(startDate);</span>
+<span class="nc" id="L277">        employment.setEndDate(endDate);</span>
+<span class="nc" id="L278">        employment.setIsCurrent(isCurrent);</span>
+<span class="nc" id="L279">        employment.setDescription(description);</span>
+<span class="nc" id="L280">        employment.setResponsibilities(responsibilities);</span>
+<span class="nc" id="L281">        return employment;</span>
+    }
+
+    private void initializeCertifications() {
+<span class="nc" id="L285">        List&lt;Certification&gt; certifications = Arrays.asList(</span>
+<span class="nc" id="L286">            createCertification(&quot;AWS Certified Solutions Architect&quot;, &quot;Amazon Web Services&quot;, LocalDate.of(2023, 8, 15), &quot;#&quot;),</span>
+<span class="nc" id="L287">            createCertification(&quot;Oracle Certified Professional, Java SE 11 Developer&quot;, &quot;Oracle&quot;, LocalDate.of(2023, 3, 22), &quot;#&quot;),</span>
+<span class="nc" id="L288">            createCertification(&quot;Certified Kubernetes Administrator&quot;, &quot;Cloud Native Computing Foundation&quot;, LocalDate.of(2024, 1, 10), &quot;#&quot;),</span>
+<span class="nc" id="L289">            createCertification(&quot;Professional Scrum Master I&quot;, &quot;Scrum.org&quot;, LocalDate.of(2022, 11, 5), &quot;#&quot;)</span>
+        );
+<span class="nc" id="L291">        certificationRepository.saveAll(certifications);</span>
+<span class="nc" id="L292">        System.out.println(&quot;✅ Certifications initialized: &quot; + certifications.size());</span>
+<span class="nc" id="L293">    }</span>
+
+    private Certification createCertification(String name, String issuer, LocalDate date, String credentialUrl) {
+<span class="nc" id="L296">        Certification certification = new Certification();</span>
+<span class="nc" id="L297">        certification.setName(name);</span>
+<span class="nc" id="L298">        certification.setIssuer(issuer);</span>
+<span class="nc" id="L299">        certification.setDate(date);</span>
+<span class="nc" id="L300">        certification.setCredentialUrl(credentialUrl);</span>
+<span class="nc" id="L301">        return certification;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

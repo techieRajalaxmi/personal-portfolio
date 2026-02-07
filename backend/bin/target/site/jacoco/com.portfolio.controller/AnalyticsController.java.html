@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnalyticsController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.controller</a> &gt; <span class="el_source">AnalyticsController.java</span></div><h1>AnalyticsController.java</h1><pre class="source lang-java linenums">package com.portfolio.controller;
+
+import com.portfolio.dto.AnalyticsResponse;
+import com.portfolio.model.ApiAnalytics;
+import com.portfolio.service.AnalyticsService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/analytics&quot;)
+<span class="nc" id="L15">public class AnalyticsController {</span>
+
+    @Autowired
+    private AnalyticsService analyticsService;
+
+    @GetMapping(&quot;/usage&quot;)
+    public ResponseEntity&lt;AnalyticsResponse&gt; getUsageAnalytics() {
+<span class="nc" id="L22">        return ResponseEntity.ok(analyticsService.getOverallAnalytics());</span>
+    }
+
+    @GetMapping(&quot;/request-breakdown&quot;)
+    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getRequestBreakdown() {
+<span class="nc" id="L27">        return ResponseEntity.ok(analyticsService.getRequestBreakdown());</span>
+    }
+
+    @GetMapping(&quot;/response-times&quot;)
+    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getResponseTimes() {
+<span class="nc" id="L32">        return ResponseEntity.ok(analyticsService.getTopEndpoints(10));</span>
+    }
+
+    @GetMapping(&quot;/errors&quot;)
+    public ResponseEntity&lt;List&lt;ApiAnalytics&gt;&gt; getRecentErrors(
+        @RequestParam(defaultValue = &quot;10&quot;) int limit
+    ) {
+<span class="nc" id="L39">        return ResponseEntity.ok(analyticsService.getRecentErrors(limit));</span>
+    }
+
+    @GetMapping(&quot;/top-endpoints&quot;)
+    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getTopEndpoints(
+        @RequestParam(defaultValue = &quot;5&quot;) int limit
+    ) {
+<span class="nc" id="L46">        return ResponseEntity.ok(analyticsService.getTopEndpoints(limit));</span>
+    }
+
+    @GetMapping(&quot;/trends&quot;)
+    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getTrends(
+        @RequestParam(defaultValue = &quot;7&quot;) int days
+    ) {
+<span class="nc" id="L53">        return ResponseEntity.ok(analyticsService.getTrends(days));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

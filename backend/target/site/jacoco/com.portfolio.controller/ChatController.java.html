@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.controller</a> &gt; <span class="el_source">ChatController.java</span></div><h1>ChatController.java</h1><pre class="source lang-java linenums">package com.portfolio.controller;
+
+import com.portfolio.model.ChatMessage;
+import com.portfolio.service.ChatService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/chat&quot;)
+<span class="nc" id="L13">public class ChatController {</span>
+
+    @Autowired
+    private ChatService chatService;
+
+    @PostMapping(&quot;/messages&quot;)
+    public ResponseEntity&lt;ChatMessage&gt; sendMessage(@RequestBody ChatMessage message) {
+        // Save user message
+<span class="nc" id="L21">        ChatMessage savedMessage = chatService.saveMessage(message);</span>
+        
+        // If message is from user, generate AI response
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        if (&quot;USER&quot;.equals(message.getSenderType())) {</span>
+<span class="nc" id="L25">            String aiResponse = chatService.generateAIResponse(message.getMessageContent());</span>
+            
+<span class="nc" id="L27">            ChatMessage aiMessage = new ChatMessage();</span>
+<span class="nc" id="L28">            aiMessage.setSessionId(message.getSessionId());</span>
+<span class="nc" id="L29">            aiMessage.setUser(message.getUser());</span>
+<span class="nc" id="L30">            aiMessage.setMessageContent(aiResponse);</span>
+<span class="nc" id="L31">            aiMessage.setSenderType(&quot;AI&quot;);</span>
+<span class="nc" id="L32">            aiMessage.setIsRead(false);</span>
+            
+<span class="nc" id="L34">            chatService.saveMessage(aiMessage);</span>
+        }
+        
+<span class="nc" id="L37">        return ResponseEntity.ok(savedMessage);</span>
+    }
+
+    @GetMapping(&quot;/messages&quot;)
+    public ResponseEntity&lt;List&lt;ChatMessage&gt;&gt; getMessages(
+        @RequestParam(required = false) String sessionId,
+        @RequestParam(required = false) Long userId
+    ) {
+<span class="nc bnc" id="L45" title="All 4 branches missed.">        if (sessionId != null &amp;&amp; !sessionId.isEmpty()) {</span>
+<span class="nc" id="L46">            return ResponseEntity.ok(chatService.getMessagesBySessionId(sessionId));</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        } else if (userId != null) {</span>
+<span class="nc" id="L48">            return ResponseEntity.ok(chatService.getMessagesByUserId(userId));</span>
+        }
+<span class="nc" id="L50">        return ResponseEntity.badRequest().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

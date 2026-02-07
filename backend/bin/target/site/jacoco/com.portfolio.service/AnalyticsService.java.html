@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnalyticsService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.service</a> &gt; <span class="el_source">AnalyticsService.java</span></div><h1>AnalyticsService.java</h1><pre class="source lang-java linenums">package com.portfolio.service;
+
+import com.portfolio.dto.AnalyticsResponse;
+import com.portfolio.model.ApiAnalytics;
+import com.portfolio.repository.ApiAnalyticsRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+<span class="nc" id="L16">public class AnalyticsService {</span>
+
+    @Autowired
+    private ApiAnalyticsRepository analyticsRepository;
+
+    public ApiAnalytics saveAnalytics(ApiAnalytics analytics) {
+<span class="nc" id="L22">        return analyticsRepository.save(analytics);</span>
+    }
+
+    public AnalyticsResponse getOverallAnalytics() {
+<span class="nc" id="L26">        Long totalRequests = analyticsRepository.count();</span>
+<span class="nc" id="L27">        Long successfulRequests = analyticsRepository.countSuccessfulRequests();</span>
+<span class="nc" id="L28">        Long errorCount = analyticsRepository.countErrors();</span>
+        
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        Double successRate = totalRequests &gt; 0 </span>
+<span class="nc" id="L31">            ? (successfulRequests.doubleValue() / totalRequests.doubleValue()) * 100 </span>
+<span class="nc" id="L32">            : 0.0;</span>
+        
+<span class="nc" id="L34">        List&lt;ApiAnalytics&gt; allAnalytics = analyticsRepository.findAll();</span>
+<span class="nc" id="L35">        Double avgResponseTime = allAnalytics.stream()</span>
+<span class="nc" id="L36">            .mapToLong(ApiAnalytics::getResponseTime)</span>
+<span class="nc" id="L37">            .average()</span>
+<span class="nc" id="L38">            .orElse(0.0);</span>
+        
+<span class="nc" id="L40">        AnalyticsResponse response = new AnalyticsResponse();</span>
+<span class="nc" id="L41">        response.setTotalRequests(totalRequests);</span>
+<span class="nc" id="L42">        response.setSuccessfulRequests(successfulRequests);</span>
+<span class="nc" id="L43">        response.setErrorCount(errorCount);</span>
+<span class="nc" id="L44">        response.setSuccessRate(Math.round(successRate * 100.0) / 100.0);</span>
+<span class="nc" id="L45">        response.setAvgResponseTime(Math.round(avgResponseTime * 100.0) / 100.0);</span>
+        
+<span class="nc" id="L47">        return response;</span>
+    }
+
+    public List&lt;ApiAnalytics&gt; getRecentErrors(int limit) {
+<span class="nc" id="L51">        List&lt;ApiAnalytics&gt; allAnalytics = analyticsRepository.findAll();</span>
+<span class="nc" id="L52">        return allAnalytics.stream()</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">            .filter(a -&gt; a.getStatusCode() &gt;= 400)</span>
+<span class="nc" id="L54">            .sorted((a, b) -&gt; b.getTimestamp().compareTo(a.getTimestamp()))</span>
+<span class="nc" id="L55">            .limit(limit)</span>
+<span class="nc" id="L56">            .toList();</span>
+    }
+
+    public List&lt;Map&lt;String, Object&gt;&gt; getRequestBreakdown() {
+<span class="nc" id="L60">        List&lt;ApiAnalytics&gt; allAnalytics = analyticsRepository.findAll();</span>
+<span class="nc" id="L61">        Map&lt;String, Long&gt; methodCounts = new HashMap&lt;&gt;();</span>
+        
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        for (ApiAnalytics analytics : allAnalytics) {</span>
+<span class="nc" id="L64">            methodCounts.merge(analytics.getHttpMethod(), 1L, Long::sum);</span>
+        }
+        
+<span class="nc" id="L67">        List&lt;Map&lt;String, Object&gt;&gt; breakdown = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        for (Map.Entry&lt;String, Long&gt; entry : methodCounts.entrySet()) {</span>
+<span class="nc" id="L69">            Map&lt;String, Object&gt; item = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L70">            item.put(&quot;method&quot;, entry.getKey());</span>
+<span class="nc" id="L71">            item.put(&quot;count&quot;, entry.getValue());</span>
+<span class="nc" id="L72">            item.put(&quot;percentage&quot;, (entry.getValue().doubleValue() / allAnalytics.size()) * 100);</span>
+<span class="nc" id="L73">            breakdown.add(item);</span>
+        }
+        
+<span class="nc" id="L76">        return breakdown;</span>
+    }
+
+    public List&lt;Map&lt;String, Object&gt;&gt; getTopEndpoints(int limit) {
+<span class="nc" id="L80">        List&lt;Object[]&gt; topEndpoints = analyticsRepository.findTopEndpoints();</span>
+<span class="nc" id="L81">        List&lt;Map&lt;String, Object&gt;&gt; result = new ArrayList&lt;&gt;();</span>
+        
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        for (int i = 0; i &lt; Math.min(limit, topEndpoints.size()); i++) {</span>
+<span class="nc" id="L84">            Object[] row = topEndpoints.get(i);</span>
+<span class="nc" id="L85">            Map&lt;String, Object&gt; item = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L86">            item.put(&quot;endpoint&quot;, row[0]);</span>
+<span class="nc" id="L87">            item.put(&quot;avgResponseTime&quot;, row[1]);</span>
+<span class="nc" id="L88">            item.put(&quot;requests&quot;, row[2]);</span>
+<span class="nc" id="L89">            result.add(item);</span>
+        }
+        
+<span class="nc" id="L92">        return result;</span>
+    }
+
+    public List&lt;Map&lt;String, Object&gt;&gt; getTrends(int days) {
+<span class="nc" id="L96">        LocalDateTime startDate = LocalDateTime.now().minusDays(days);</span>
+<span class="nc" id="L97">        List&lt;ApiAnalytics&gt; analytics = analyticsRepository.findByTimestampBetween(startDate, LocalDateTime.now());</span>
+        
+<span class="nc" id="L99">        Map&lt;String, Map&lt;String, Long&gt;&gt; dailyStats = new HashMap&lt;&gt;();</span>
+        
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        for (ApiAnalytics a : analytics) {</span>
+<span class="nc" id="L102">            String date = a.getTimestamp().toLocalDate().toString();</span>
+<span class="nc" id="L103">            dailyStats.putIfAbsent(date, new HashMap&lt;&gt;());</span>
+<span class="nc" id="L104">            Map&lt;String, Long&gt; dayStats = dailyStats.get(date);</span>
+<span class="nc" id="L105">            dayStats.merge(&quot;requests&quot;, 1L, Long::sum);</span>
+<span class="nc bnc" id="L106" title="All 4 branches missed.">            if (a.getStatusCode() &gt;= 200 &amp;&amp; a.getStatusCode() &lt; 300) {</span>
+<span class="nc" id="L107">                dayStats.merge(&quot;success&quot;, 1L, Long::sum);</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">            } else if (a.getStatusCode() &gt;= 400) {</span>
+<span class="nc" id="L109">                dayStats.merge(&quot;errors&quot;, 1L, Long::sum);</span>
+            }
+        }
+        
+<span class="nc" id="L113">        List&lt;Map&lt;String, Object&gt;&gt; trends = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        for (Map.Entry&lt;String, Map&lt;String, Long&gt;&gt; entry : dailyStats.entrySet()) {</span>
+<span class="nc" id="L115">            Map&lt;String, Object&gt; trend = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L116">            trend.put(&quot;date&quot;, entry.getKey());</span>
+<span class="nc" id="L117">            trend.putAll(entry.getValue());</span>
+<span class="nc" id="L118">            trends.add(trend);</span>
+        }
+        
+<span class="nc" id="L121">        return trends;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

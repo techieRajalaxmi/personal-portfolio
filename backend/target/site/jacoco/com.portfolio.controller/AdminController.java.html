@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.controller</a> &gt; <span class="el_source">AdminController.java</span></div><h1>AdminController.java</h1><pre class="source lang-java linenums">package com.portfolio.controller;
+
+import com.portfolio.dto.MessageResponse;
+import com.portfolio.model.*;
+import com.portfolio.service.*;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/admin&quot;)
+@PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+<span class="nc" id="L18">public class AdminController {</span>
+
+    @Autowired
+    private ProjectService projectService;
+
+    @Autowired
+    private SkillService skillService;
+
+    @Autowired
+    private ClientService clientService;
+
+    @Autowired
+    private PastEmploymentService employmentService;
+
+    @Autowired
+    private CertificationService certificationService;
+
+    @GetMapping(&quot;/stats&quot;)
+    public ResponseEntity&lt;?&gt; getDashboardStats() {
+<span class="nc" id="L37">        Map&lt;String, Object&gt; stats = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L38">        stats.put(&quot;totalProjects&quot;, projectService.getAllProjects().size());</span>
+<span class="nc" id="L39">        stats.put(&quot;totalSkills&quot;, skillService.getAllSkills().size());</span>
+<span class="nc" id="L40">        stats.put(&quot;totalClients&quot;, clientService.getAllClients().size());</span>
+<span class="nc" id="L41">        stats.put(&quot;totalEmployment&quot;, employmentService.getAllEmployment().size());</span>
+<span class="nc" id="L42">        return ResponseEntity.ok(stats);</span>
+    }
+
+    // Projects CRUD
+    @PostMapping(&quot;/projects&quot;)
+    public ResponseEntity&lt;Project&gt; createProject(@Valid @RequestBody Project project) {
+<span class="nc" id="L48">        return ResponseEntity.ok(projectService.createProject(project));</span>
+    }
+
+    @PutMapping(&quot;/projects/{id}&quot;)
+    public ResponseEntity&lt;Project&gt; updateProject(@PathVariable Long id, @Valid @RequestBody Project project) {
+<span class="nc" id="L53">        return ResponseEntity.ok(projectService.updateProject(id, project));</span>
+    }
+
+    @DeleteMapping(&quot;/projects/{id}&quot;)
+    public ResponseEntity&lt;?&gt; deleteProject(@PathVariable Long id) {
+<span class="nc" id="L58">        projectService.deleteProject(id);</span>
+<span class="nc" id="L59">        return ResponseEntity.ok(new MessageResponse(&quot;Project deleted successfully&quot;));</span>
+    }
+
+    // Skills CRUD
+    @PostMapping(&quot;/skills&quot;)
+    public ResponseEntity&lt;Skill&gt; createSkill(@Valid @RequestBody Skill skill) {
+<span class="nc" id="L65">        return ResponseEntity.ok(skillService.createSkill(skill));</span>
+    }
+
+    @PutMapping(&quot;/skills/{id}&quot;)
+    public ResponseEntity&lt;Skill&gt; updateSkill(@PathVariable Long id, @Valid @RequestBody Skill skill) {
+<span class="nc" id="L70">        return ResponseEntity.ok(skillService.updateSkill(id, skill));</span>
+    }
+
+    @DeleteMapping(&quot;/skills/{id}&quot;)
+    public ResponseEntity&lt;?&gt; deleteSkill(@PathVariable Long id) {
+<span class="nc" id="L75">        skillService.deleteSkill(id);</span>
+<span class="nc" id="L76">        return ResponseEntity.ok(new MessageResponse(&quot;Skill deleted successfully&quot;));</span>
+    }
+
+    // Clients CRUD
+    @PostMapping(&quot;/clients&quot;)
+    public ResponseEntity&lt;Client&gt; createClient(@Valid @RequestBody Client client) {
+<span class="nc" id="L82">        return ResponseEntity.ok(clientService.createClient(client));</span>
+    }
+
+    @PutMapping(&quot;/clients/{id}&quot;)
+    public ResponseEntity&lt;Client&gt; updateClient(@PathVariable Long id, @Valid @RequestBody Client client) {
+<span class="nc" id="L87">        return ResponseEntity.ok(clientService.updateClient(id, client));</span>
+    }
+
+    @DeleteMapping(&quot;/clients/{id}&quot;)
+    public ResponseEntity&lt;?&gt; deleteClient(@PathVariable Long id) {
+<span class="nc" id="L92">        clientService.deleteClient(id);</span>
+<span class="nc" id="L93">        return ResponseEntity.ok(new MessageResponse(&quot;Client deleted successfully&quot;));</span>
+    }
+
+    // Employment CRUD
+    @PostMapping(&quot;/employment&quot;)
+    public ResponseEntity&lt;PastEmployment&gt; createEmployment(@Valid @RequestBody PastEmployment employment) {
+<span class="nc" id="L99">        return ResponseEntity.ok(employmentService.createEmployment(employment));</span>
+    }
+
+    @PutMapping(&quot;/employment/{id}&quot;)
+    public ResponseEntity&lt;PastEmployment&gt; updateEmployment(@PathVariable Long id, @Valid @RequestBody PastEmployment employment) {
+<span class="nc" id="L104">        return ResponseEntity.ok(employmentService.updateEmployment(id, employment));</span>
+    }
+
+    @DeleteMapping(&quot;/employment/{id}&quot;)
+    public ResponseEntity&lt;?&gt; deleteEmployment(@PathVariable Long id) {
+<span class="nc" id="L109">        employmentService.deleteEmployment(id);</span>
+<span class="nc" id="L110">        return ResponseEntity.ok(new MessageResponse(&quot;Employment deleted successfully&quot;));</span>
+    }
+
+    // Certifications CRUD
+    @PostMapping(&quot;/certifications&quot;)
+    public ResponseEntity&lt;Certification&gt; createCertification(@Valid @RequestBody Certification certification) {
+<span class="nc" id="L116">        return ResponseEntity.ok(certificationService.createCertification(certification));</span>
+    }
+
+    @PutMapping(&quot;/certifications/{id}&quot;)
+    public ResponseEntity&lt;Certification&gt; updateCertification(@PathVariable Long id, @Valid @RequestBody Certification certification) {
+<span class="nc" id="L121">        return ResponseEntity.ok(certificationService.updateCertification(id, certification));</span>
+    }
+
+    @DeleteMapping(&quot;/certifications/{id}&quot;)
+    public ResponseEntity&lt;?&gt; deleteCertification(@PathVariable Long id) {
+<span class="nc" id="L126">        certificationService.deleteCertification(id);</span>
+<span class="nc" id="L127">        return ResponseEntity.ok(new MessageResponse(&quot;Certification deleted successfully&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

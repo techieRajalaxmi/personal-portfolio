@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.service</a> &gt; <span class="el_source">ProjectService.java</span></div><h1>ProjectService.java</h1><pre class="source lang-java linenums">package com.portfolio.service;
+
+import com.portfolio.model.Project;
+import com.portfolio.repository.ProjectRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+<span class="nc" id="L11">public class ProjectService {</span>
+
+    @Autowired
+    private ProjectRepository projectRepository;
+
+    public List&lt;Project&gt; getAllProjects() {
+<span class="nc" id="L17">        return projectRepository.findAll();</span>
+    }
+
+    public Project getProjectById(Long id) {
+<span class="nc" id="L21">        return projectRepository.findById(id)</span>
+<span class="nc" id="L22">            .orElseThrow(() -&gt; new RuntimeException(&quot;Project not found with id: &quot; + id));</span>
+    }
+
+    public List&lt;Project&gt; getProjectsByCategory(String category) {
+<span class="nc" id="L26">        return projectRepository.findByCategory(category);</span>
+    }
+
+    public Project createProject(Project project) {
+<span class="nc" id="L30">        return projectRepository.save(project);</span>
+    }
+
+    public Project updateProject(Long id, Project projectDetails) {
+<span class="nc" id="L34">        Project project = getProjectById(id);</span>
+<span class="nc" id="L35">        project.setTitle(projectDetails.getTitle());</span>
+<span class="nc" id="L36">        project.setDescription(projectDetails.getDescription());</span>
+<span class="nc" id="L37">        project.setThumbnailUrl(projectDetails.getThumbnailUrl());</span>
+<span class="nc" id="L38">        project.setLiveDemoUrl(projectDetails.getLiveDemoUrl());</span>
+<span class="nc" id="L39">        project.setSourceCodeUrl(projectDetails.getSourceCodeUrl());</span>
+<span class="nc" id="L40">        project.setCategory(projectDetails.getCategory());</span>
+<span class="nc" id="L41">        project.setTechnologies(projectDetails.getTechnologies());</span>
+<span class="nc" id="L42">        project.setClient(projectDetails.getClient());</span>
+<span class="nc" id="L43">        return projectRepository.save(project);</span>
+    }
+
+    public void deleteProject(Long id) {
+<span class="nc" id="L47">        Project project = getProjectById(id);</span>
+<span class="nc" id="L48">        projectRepository.delete(project);</span>
+<span class="nc" id="L49">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

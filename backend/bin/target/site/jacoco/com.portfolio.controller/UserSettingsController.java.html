@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserSettingsController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.controller</a> &gt; <span class="el_source">UserSettingsController.java</span></div><h1>UserSettingsController.java</h1><pre class="source lang-java linenums">package com.portfolio.controller;
+
+import com.portfolio.model.UISettings;
+import com.portfolio.model.User;
+import com.portfolio.repository.UserRepository;
+import com.portfolio.service.UISettingsService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/api/user/settings&quot;)
+public class UserSettingsController {
+    private final UISettingsService uiSettingsService;
+    private final UserRepository userRepository;
+
+<span class="nc" id="L18">    public UserSettingsController(UISettingsService uiSettingsService, UserRepository userRepository) {</span>
+<span class="nc" id="L19">        this.uiSettingsService = uiSettingsService;</span>
+<span class="nc" id="L20">        this.userRepository = userRepository;</span>
+<span class="nc" id="L21">    }</span>
+
+    @GetMapping
+    public ResponseEntity&lt;UISettings&gt; getSettings() {
+<span class="nc" id="L25">        User user = getCurrentUser();</span>
+<span class="nc" id="L26">        return ResponseEntity.ok(uiSettingsService.getSettings(user));</span>
+    }
+
+    @PutMapping
+    public ResponseEntity&lt;UISettings&gt; updateSettings(@RequestBody UISettings request) {
+<span class="nc" id="L31">        User user = getCurrentUser();</span>
+<span class="nc" id="L32">        return ResponseEntity.ok(uiSettingsService.updateSettings(user, request));</span>
+    }
+
+    private User getCurrentUser() {
+<span class="nc" id="L36">        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc" id="L37">        String email = authentication.getName();</span>
+<span class="nc" id="L38">        return userRepository.findByEmail(email)</span>
+<span class="nc" id="L39">            .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UISettingsService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.service</a> &gt; <span class="el_source">UISettingsService.java</span></div><h1>UISettingsService.java</h1><pre class="source lang-java linenums">package com.portfolio.service;
+
+import com.portfolio.model.UISettings;
+import com.portfolio.model.User;
+import com.portfolio.repository.UISettingsRepository;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UISettingsService {
+    private final UISettingsRepository uiSettingsRepository;
+
+<span class="fc" id="L12">    public UISettingsService(UISettingsRepository uiSettingsRepository) {</span>
+<span class="fc" id="L13">        this.uiSettingsRepository = uiSettingsRepository;</span>
+<span class="fc" id="L14">    }</span>
+
+    public UISettings getSettings(User user) {
+<span class="fc" id="L17">        return uiSettingsRepository.findByUser(user)</span>
+<span class="fc" id="L18">            .orElseGet(() -&gt; {</span>
+<span class="fc" id="L19">                UISettings settings = new UISettings();</span>
+<span class="fc" id="L20">                settings.setUser(user);</span>
+<span class="fc" id="L21">                settings.setTheme(&quot;light&quot;);</span>
+<span class="fc" id="L22">                settings.setLayout(&quot;default&quot;);</span>
+<span class="fc" id="L23">                settings.setNavbarStyle(&quot;primary&quot;);</span>
+<span class="fc" id="L24">                settings.setSidebarStyle(&quot;default&quot;);</span>
+<span class="fc" id="L25">                settings.setFooterStyle(&quot;minimal&quot;);</span>
+<span class="fc" id="L26">                settings.setButtonStyle(&quot;rounded&quot;);</span>
+<span class="fc" id="L27">                return uiSettingsRepository.save(settings);</span>
+            });
+    }
+
+    public UISettings updateSettings(User user, UISettings request) {
+<span class="nc" id="L32">        UISettings existing = getSettings(user);</span>
+<span class="nc" id="L33">        existing.setTheme(request.getTheme());</span>
+<span class="nc" id="L34">        existing.setAnimationsEnabled(request.isAnimationsEnabled());</span>
+<span class="nc" id="L35">        existing.setLayout(request.getLayout());</span>
+<span class="nc" id="L36">        existing.setNavbarStyle(request.getNavbarStyle());</span>
+<span class="nc" id="L37">        existing.setSidebarStyle(request.getSidebarStyle());</span>
+<span class="nc" id="L38">        existing.setFooterStyle(request.getFooterStyle());</span>
+<span class="nc" id="L39">        existing.setButtonStyle(request.getButtonStyle());</span>
+<span class="nc" id="L40">        return uiSettingsRepository.save(existing);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

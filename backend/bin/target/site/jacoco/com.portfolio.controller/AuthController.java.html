@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.controller</a> &gt; <span class="el_source">AuthController.java</span></div><h1>AuthController.java</h1><pre class="source lang-java linenums">package com.portfolio.controller;
+
+import com.portfolio.dto.JwtResponse;
+import com.portfolio.dto.LoginRequest;
+import com.portfolio.dto.MessageResponse;
+import com.portfolio.dto.RegisterRequest;
+import com.portfolio.service.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/api/auth&quot;)
+<span class="nc" id="L15">public class AuthController {</span>
+
+    @Autowired
+    private AuthService authService;
+
+    @PostMapping(&quot;/login&quot;)
+    public ResponseEntity&lt;?&gt; authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
+        try {
+<span class="nc" id="L23">            JwtResponse response = authService.authenticateUser(loginRequest);</span>
+<span class="nc" id="L24">            return ResponseEntity.ok(response);</span>
+<span class="nc" id="L25">        } catch (Exception e) {</span>
+<span class="nc" id="L26">            return ResponseEntity.badRequest()</span>
+<span class="nc" id="L27">                .body(new MessageResponse(&quot;Error: Invalid email or password&quot;));</span>
+        }
+    }
+
+    @PostMapping(&quot;/register&quot;)
+    public ResponseEntity&lt;?&gt; registerUser(@Valid @RequestBody RegisterRequest registerRequest) {
+        try {
+<span class="nc" id="L34">            JwtResponse response = authService.registerUser(registerRequest);</span>
+<span class="nc" id="L35">            return ResponseEntity.ok(response);</span>
+<span class="nc" id="L36">        } catch (Exception e) {</span>
+<span class="nc" id="L37">            return ResponseEntity.badRequest()</span>
+<span class="nc" id="L38">                .body(new MessageResponse(&quot;Error: Unable to register user&quot;));</span>
+        }
+    }
+
+    @GetMapping(&quot;/oauth2/callback/google&quot;)
+    public ResponseEntity&lt;?&gt; googleCallback(
+        @RequestParam String code,
+        @RequestParam(required = false) String email,
+        @RequestParam(required = false) String name,
+        @RequestParam(required = false) String picture
+    ) {
+        // In production, exchange code for tokens and get user info
+        // For now, returning mock response
+<span class="nc" id="L51">        return ResponseEntity.ok(</span>
+<span class="nc" id="L52">            new MessageResponse(&quot;Google OAuth callback received. Implement token exchange.&quot;)</span>
+        );
+    }
+
+    @GetMapping(&quot;/oauth2/callback/github&quot;)
+    public ResponseEntity&lt;?&gt; githubCallback(
+        @RequestParam String code,
+        @RequestParam(required = false) String email,
+        @RequestParam(required = false) String name
+    ) {
+        // In production, exchange code for tokens and get user info
+<span class="nc" id="L63">        return ResponseEntity.ok(</span>
+<span class="nc" id="L64">            new MessageResponse(&quot;GitHub OAuth callback received. Implement token exchange.&quot;)</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

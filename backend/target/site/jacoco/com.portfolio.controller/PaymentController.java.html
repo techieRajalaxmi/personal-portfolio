@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Portfolio Backend</a> &gt; <a href="index.source.html" class="el_package">com.portfolio.controller</a> &gt; <span class="el_source">PaymentController.java</span></div><h1>PaymentController.java</h1><pre class="source lang-java linenums">package com.portfolio.controller;
+
+import com.portfolio.model.Payment;
+import com.portfolio.model.User;
+import com.portfolio.repository.UserRepository;
+import com.portfolio.service.PaymentService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/payments&quot;)
+public class PaymentController {
+    private final PaymentService paymentService;
+    private final UserRepository userRepository;
+
+<span class="nc" id="L21">    public PaymentController(PaymentService paymentService, UserRepository userRepository) {</span>
+<span class="nc" id="L22">        this.paymentService = paymentService;</span>
+<span class="nc" id="L23">        this.userRepository = userRepository;</span>
+<span class="nc" id="L24">    }</span>
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Payment&gt;&gt; getMyPayments() {
+<span class="nc" id="L28">        User user = getCurrentUser();</span>
+<span class="nc" id="L29">        return ResponseEntity.ok(paymentService.getPaymentsForUser(user));</span>
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;Payment&gt; createPayment(@RequestBody Payment payment) {
+<span class="nc" id="L34">        User user = getCurrentUser();</span>
+<span class="nc" id="L35">        payment.setUser(user);</span>
+<span class="nc" id="L36">        return ResponseEntity.ok(paymentService.createPayment(payment));</span>
+    }
+
+    @GetMapping(&quot;/admin&quot;)
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    public ResponseEntity&lt;List&lt;Payment&gt;&gt; getAllPayments() {
+<span class="nc" id="L42">        return ResponseEntity.ok(paymentService.getAllPayments());</span>
+    }
+
+    private User getCurrentUser() {
+<span class="nc" id="L46">        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc" id="L47">        String email = authentication.getName();</span>
+<span class="nc" id="L48">        return userRepository.findByEmail(email)</span>
+<span class="nc" id="L49">            .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
